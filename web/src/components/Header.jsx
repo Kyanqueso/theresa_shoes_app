@@ -4,7 +4,7 @@ import { Menu, X } from 'lucide-react'
 
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
-  { label: 'Style Collection', to: '/collection' },
+  { label: 'Order Shoes', to: '/collection' },
   { label: 'Contact', to: '/contact' },
   { label: 'About Us', to: '/about' },
   { label: 'Admin', to: '/login' },
