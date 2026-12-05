@@ -21,9 +21,6 @@ export default function Login() {
   const [isForgotOpen, setIsForgotOpen] = useState(false)
   // Bumped once pairing finishes, to re-ask the server who this device is now.
   const [deviceCheck, setDeviceCheck] = useState(0)
-  // True when the pairing steps were opened by choice from the PIN pad, rather than shown
-  // because the server didn't recognise this device. Only then is there a PIN pad to go back to.
-  const [isConnectingByChoice, setIsConnectingByChoice] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -41,35 +38,10 @@ export default function Login() {
 
   if (mode === 'checking') return null
 
-  const openConnect = () => {
-    setIsConnectingByChoice(true)
-    setMode('setup')
-  }
-
-  const backToPin = () => {
-    setIsConnectingByChoice(false)
-    setMode('pin')
-  }
-
   if (mode === 'setup') {
     return (
       <section className="flex flex-col items-center px-6 py-16">
-        <DeviceSetup
-          startAtCode={isConnectingByChoice}
-          onPaired={() => {
-            setIsConnectingByChoice(false)
-            setDeviceCheck((count) => count + 1)
-          }}
-        />
-        {isConnectingByChoice && (
-          <button
-            type="button"
-            onClick={backToPin}
-            className="mt-8 text-sm font-semibold text-gray-500 underline underline-offset-4 hover:text-black"
-          >
-            Back to PIN
-          </button>
-        )}
+        <DeviceSetup onPaired={() => setDeviceCheck((count) => count + 1)} />
       </section>
     )
   }
@@ -88,22 +60,13 @@ export default function Login() {
       )}
       <PinPad onSubmit={verifyPin} onSuccess={handleSuccess} />
 
-      <div className="mt-8 flex flex-col items-center gap-3">
-        <button
-          type="button"
-          onClick={() => setIsForgotOpen(true)}
-          className="text-sm font-semibold text-primary underline underline-offset-4"
-        >
-          Forgot Pin?
-        </button>
-        <button
-          type="button"
-          onClick={openConnect}
-          className="text-sm font-semibold text-primary underline underline-offset-4"
-        >
-          Connect this device with a code
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => setIsForgotOpen(true)}
+        className="mt-8 text-sm font-semibold text-primary underline underline-offset-4"
+      >
+        Forgot Pin?
+      </button>
 
       <ForgotPinOverlay isOpen={isForgotOpen} onClose={() => setIsForgotOpen(false)} />
     </section>

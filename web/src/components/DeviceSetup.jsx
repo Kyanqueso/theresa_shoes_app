@@ -23,14 +23,10 @@ const PIN_LENGTH = 4
  * than shown a keypad — the code itself was always the gate, this just stops advertising it.
  * "I have a code" is there for the case where the check is wrong or a code is issued a moment
  * later; it opens the keypad, which still refuses anything but a live code.
- *
- * `startAtCode` skips that check and opens the keypad directly. It's for a device that already
- * reached the PIN pad and chose "Connect this device with a code": the "isn't set up yet"
- * screen would be wrong there, and the keypad advertises nothing it doesn't already know about.
  */
-export default function DeviceSetup({ onPaired, startAtCode = false }) {
+export default function DeviceSetup({ onPaired }) {
   // checking -> (closed | code) -> pin -> done
-  const [step, setStep] = useState(startAtCode ? 'code' : 'checking')
+  const [step, setStep] = useState('checking')
   const [label, setLabel] = useState('')
   const [code, setCode] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -38,7 +34,6 @@ export default function DeviceSetup({ onPaired, startAtCode = false }) {
   const [resetKey, setResetKey] = useState(0)
 
   useEffect(() => {
-    if (startAtCode) return undefined
     let cancelled = false
     isPairingOpen().then((open) => {
       if (!cancelled) setStep(open ? 'code' : 'closed')
@@ -46,7 +41,7 @@ export default function DeviceSetup({ onPaired, startAtCode = false }) {
     return () => {
       cancelled = true
     }
-  }, [startAtCode])
+  }, [])
 
   const restartCodeEntry = () => {
     setStep('code')
